@@ -12,7 +12,15 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  await connectDB();
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error("[auth/register] database unavailable:", err instanceof Error ? err.message : err);
+    return Response.json(
+      { error: "Sign-up is temporarily unavailable because the database is not configured. Please try again shortly." },
+      { status: 503 }
+    );
+  }
   const body = await req.json();
   const parsed = schema.safeParse(body);
   if (!parsed.success) return Response.json({ error: parsed.error.flatten() }, { status: 400 });

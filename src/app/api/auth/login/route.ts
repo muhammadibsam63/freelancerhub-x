@@ -37,7 +37,15 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: `Too many attempts. Try again in ${Math.ceil(rl.retryAfter / 60)} minutes.` }, { status: 429 });
   }
 
-  await connectDB();
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error("[auth/login] database unavailable:", err instanceof Error ? err.message : err);
+    return Response.json(
+      { error: "Sign-in is temporarily unavailable because the database is not configured. Please try again shortly." },
+      { status: 503 }
+    );
+  }
   const body = await req.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) return Response.json({ error: "Invalid input" }, { status: 400 });
