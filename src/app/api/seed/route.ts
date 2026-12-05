@@ -2,8 +2,19 @@ import { connectDB } from "@/lib/db";
 import { User, Assessment, Question, FreelancerProfile, PortfolioItem, Project } from "@/lib/models";
 import { hashPassword } from "@/lib/auth";
 
-export async function GET() {
-  await connectDB();
+export async function GET(req: Request) {
+  // Seeding is destructive and creates an admin account, so it is only allowed
+  // with a private secret. Without SEED_SECRET configured the route stays closed.
+  const secret = process.env.SEED_SECRET;
+  const key = new URL(req.url).searchParams.get("key") || req.headers.get("x-seed-secret");
+  if (!secret || key !== secret) {
+    return Response.json({ error: "Not found" }, { status: 404 });
+  }
+  try {
+    await connectDB();
+  } catch {
+    return Response.json({ error: "Database not configured" }, { status: 503 });
+  }
   // Admin bootstrap
   const adminEmail = process.env.ADMIN_EMAIL || "admin@freelancerhub.com";
   const adminPass = process.env.ADMIN_PASSWORD || "Admin123!";
@@ -100,5 +111,5 @@ export async function GET() {
     ]);
   }
 
-  return Response.json({ ok: true, adminEmail, adminPass, demoAccounts: demoFreelancers.length + 2 });
+  return Response.json({ ok: true, adminEmail, demoAccounts: demoFreelancers.length + 2 });
 }
