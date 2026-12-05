@@ -3,7 +3,7 @@ import { connectDB } from "@/lib/db";
 import { FreelancerProfile, User } from "@/lib/models";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  await connectDB();
+  try { await connectDB(); } catch { return Response.json({ profile: null, user: null }); }
   const { id } = await params;
   const profile = await FreelancerProfile.findOne({ userId: id }).lean();
   if (!profile) return Response.json({ error: "Not found" }, { status: 404 });

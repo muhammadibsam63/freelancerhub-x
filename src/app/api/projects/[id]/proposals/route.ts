@@ -4,7 +4,7 @@ import { Proposal, User, Project } from "@/lib/models";
 import { getSession } from "@/lib/auth";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  await connectDB();
+  try { await connectDB(); } catch { return Response.json({ proposals: [] }); }
   const { id } = await params;
   const proposals = await Proposal.find({ projectId: id }).sort({ createdAt: -1 }).lean();
   const fids = [...new Set(proposals.map((p: any) => String(p.freelancerId)))];

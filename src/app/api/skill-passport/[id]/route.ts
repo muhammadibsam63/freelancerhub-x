@@ -6,7 +6,7 @@ import {
 } from "@/lib/models";
 
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
-  await connectDB();
+  try { await connectDB(); } catch { return Response.json({ error: "Passport unavailable" }, { status: 404 }); }
   const { id } = await ctx.params;
 
   const profile = await FreelancerProfile.findOne({ userId: id }).lean();

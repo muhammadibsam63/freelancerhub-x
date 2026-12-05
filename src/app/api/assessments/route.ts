@@ -4,7 +4,7 @@ import { Assessment, Question } from "@/lib/models";
 import { getSession } from "@/lib/auth";
 
 export async function GET() {
-  await connectDB();
+  try { await connectDB(); } catch { return Response.json({ assessments: [] }); }
   const assessments = await Assessment.find({ published: true }).sort({ createdAt: -1 }).lean();
   return Response.json({ assessments: assessments.map((a: any) => ({ ...a, id: String(a._id) })) });
 }

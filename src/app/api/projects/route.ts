@@ -4,7 +4,7 @@ import { Project, User } from "@/lib/models";
 import { getSession } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
-  await connectDB();
+  try { await connectDB(); } catch { return Response.json({ projects: [], total: 0, page: 1, pages: 1 }); }
   const url = new URL(req.url);
   const q = url.searchParams.get("q") || "";
   const category = url.searchParams.get("category") || "";

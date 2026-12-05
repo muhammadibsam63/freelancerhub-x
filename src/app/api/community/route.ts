@@ -6,7 +6,7 @@ import { getSession } from "@/lib/auth";
 const SPACES = ["Development", "Design", "Blockchain", "Career Growth", "Freelancing", "Collaboration"];
 
 export async function GET(req: NextRequest) {
-  await connectDB();
+  try { await connectDB(); } catch { return Response.json({ spaces: SPACES, posts: [] }); }
   const url = new URL(req.url);
   const space = url.searchParams.get("space") || "";
   const q = url.searchParams.get("q") || "";
